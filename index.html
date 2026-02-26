@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="PFR Team Poland — inżynieria finansowa, która przejmuje rynki. Finansowanie strukturyzowane, smart money dla liderów ekspansji.">
+  <title>PFR | Team Poland — Przejmujemy Rynki</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* ===== DESIGN TOKENS ===== */
+    :root {
+      --bg-0:       #06080c;
+      --bg-1:       #0a0d14;
+      --bg-2:       #0f131c;
+      --bg-3:       #141922;
+      --bg-4:       #1a2030;
+      --border:     #1e2535;
+      --border-sub: #141a26;
+      --text-1:     #eef2f7;
+      --text-2:     #8a96aa;
+      --text-3:     #4a5568;
+      --gold:       #c9952a;
+      --gold-lt:    #e8b845;
+      --gold-dk:    #9a6f1a;
+      --gold-dim:   rgba(201,149,42,.12);
+      --gold-glow:  rgba(201,149,42,.25);
+      --gold-bdr:   rgba(201,149,42,.3);
+      --nav-h:      72px;
+      --ease:       cubic-bezier(.16,1,.3,1);
+    }
+
+    /* ===== RESET ===== */
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth;font-size:16px}
+    body{background:var(--bg-0);color:var(--text-1);font-family:'Inter',-apple-system,sans-serif;line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+    img{max-width:100%;display:block}
+    a{color:inherit;text-decoration:none}
+    button{cursor:pointer;border:none;background:none;font-family:inherit}
+    .container{max-width:1200px;margin:0 auto;padding:0 40px}
+
+    /* ===== TYPE ===== */
+    h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif;font-weight:700;letter-spacing:-.025em;line-height:1.1}
+    .mono{font-family:'JetBrains Mono',monospace}
+    .section-label{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:16px;display:flex;align-items:center;gap:12px}
+    .section-label::before{content:'';width:24px;height:1px;background:var(--gold)}
+
+    /* ===== BUTTONS ===== */
+    .btn-gold{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;background:var(--gold);color:var(--bg-0);font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;transition:.25s var(--ease);position:relative;overflow:hidden}
+    .btn-gold:hover{background:var(--gold-lt);transform:translateY(-1px);box-shadow:0 8px 30px var(--gold-glow)}
+    .btn-outline{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border:1px solid var(--gold-bdr);color:var(--gold);font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;transition:.25s var(--ease)}
+    .btn-outline:hover{background:var(--gold-dim);border-color:var(--gold);box-shadow:0 0 20px var(--gold-glow)}
+
+    /* ===== NAV ===== */
+    .nav{position:fixed;top:0;left:0;right:0;z-index:100;height:var(--nav-h);background:rgba(6,8,12,.9);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid transparent;transition:border-color .3s}
+    .nav.scrolled{border-bottom-color:var(--border)}
+    .nav-inner{max-width:1200px;margin:0 auto;padding:0 40px;height:100%;display:flex;align-items:center;justify-content:space-between}
+    .nav-logo{display:flex;align-items:center;gap:14px}
+    .nav-logo img{height:30px;width:auto;filter:brightness(0) invert(1)}
+    .nav-logo-fallback{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:var(--text-1);letter-spacing:-.02em}
+    .nav-divider{width:1px;height:20px;background:var(--border)}
+    .nav-team{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--gold)}
+
+    /* ===== HERO ===== */
+    .hero{position:relative;width:100%;height:100vh;min-height:700px;display:flex;align-items:center;overflow:hidden;cursor:crosshair}
+    .hero-bg{position:absolute;inset:0;background:radial-gradient(ellipse 80% 50% at 50% 10%,rgba(20,40,80,.5) 0%,transparent 70%),linear-gradient(180deg,#090d18 0%,#0c1120 50%,#07090f 100%);z-index:0}
+    #starCanvas{position:absolute;inset:0;z-index:1;pointer-events:none}
+
+    /* City + train scene */
+    .hero-scene{position:absolute;bottom:0;left:0;width:100%;height:42%;z-index:2;pointer-events:none}
+
+    /* Blueprint overlay */
+    .blueprint{position:absolute;inset:0;z-index:5;opacity:0;pointer-events:none;transition:opacity .12s ease}
+    .blueprint.on{opacity:1}
+    .bp-grid{position:absolute;inset:0;background-image:linear-gradient(rgba(201,149,42,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(201,149,42,.07) 1px,transparent 1px);background-size:48px 48px}
+    .bp-svg{position:absolute;inset:0}
+
+    /* Hero content */
+    .hero-content{position:relative;z-index:10;width:100%;max-width:1200px;margin:0 auto;padding:0 40px;padding-top:var(--nav-h)}
+    .hero-eyebrow{font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.25em;text-transform:uppercase;color:var(--gold);margin-bottom:24px;display:flex;align-items:center;gap:8px}
+    .hero-eyebrow::before{content:'//';opacity:.4}
+    .hero h1{font-size:clamp(44px,7vw,96px);color:var(--text-1);margin-bottom:20px;max-width:860px}
+    .hero h1 em{font-style:normal;color:var(--gold)}
+    .hero-sub{font-size:clamp(15px,1.6vw,19px);color:var(--text-2);font-weight:300;max-width:440px;margin-bottom:48px;line-height:1.7}
+
+    /* Play button */
+    .btn-play{display:inline-flex;align-items:center;gap:18px;background:transparent}
+    .play-ring{position:relative;width:72px;height:72px;display:flex;align-items:center;justify-content:center}
+    .pulse-a,.pulse-b{position:absolute;inset:0;border:1px solid var(--gold);border-radius:50%;animation:pulsate 2.2s ease-out infinite}
+    .pulse-b{animation-delay:.75s}
+    @keyframes pulsate{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.9);opacity:0}}
+    .play-circle{width:56px;height:56px;background:var(--gold);border-radius:50%;display:flex;align-items:center;justify-content:center;transition:.25s var(--ease);position:relative;z-index:1}
+    .play-circle svg{width:18px;height:18px;fill:var(--bg-0);transform:translateX(2px)}
+    .btn-play:hover .play-circle{background:var(--gold-lt);transform:scale(1.08);box-shadow:0 0 40px var(--gold-glow)}
+    .play-label span{display:block}
+    .play-label .t1{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--text-1)}
+    .play-label .t2{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--text-3);margin-top:2px}
+
+    /* ===== VIDEO MODAL ===== */
+    .modal{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s ease}
+    .modal.open{opacity:1;pointer-events:auto}
+    .modal-bg{position:absolute;inset:0;background:rgba(0,0,0,.92);backdrop-filter:blur(8px)}
+    .modal-box{position:relative;z-index:1;width:90%;max-width:900px;background:var(--bg-1);border:1px solid var(--border)}
+    .modal-close{position:absolute;top:-46px;right:0;width:38px;height:38px;display:flex;align-items:center;justify-content:center;color:var(--text-2);font-size:16px;background:var(--bg-2);border:1px solid var(--border);transition:color .2s}
+    .modal-close:hover{color:var(--text-1)}
+    .vp{position:relative;aspect-ratio:16/9;background:#000;overflow:hidden;display:flex;align-items:center;justify-content:center}
+    .vp-grad{position:absolute;inset:0;background:radial-gradient(ellipse at center,#0a0f1f 0%,#000 70%)}
+    .ticker{position:absolute;top:0;left:0;right:0;background:rgba(201,149,42,.95);padding:7px 20px;display:flex;align-items:center;gap:14px;z-index:2;overflow:hidden}
+    .ticker-tag{font-family:'Space Grotesk',sans-serif;font-size:10px;font-weight:700;letter-spacing:.15em;background:var(--bg-0);color:var(--gold);padding:3px 8px;white-space:nowrap;flex-shrink:0}
+    .ticker-text{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;color:var(--bg-0);animation:scroll 10s linear infinite;white-space:nowrap}
+    @keyframes scroll{0%{transform:translateX(100%)}100%{transform:translateX(-200%)}}
+    .vp-body{position:relative;z-index:2;text-align:center;padding:50px 40px}
+    .vp-headline{font-family:'Space Grotesk',sans-serif;font-size:clamp(22px,4vw,42px);font-weight:700;color:var(--text-1);margin-bottom:28px;line-height:1.2}
+    .vp-headline span{color:var(--gold)}
+    .vp-narrator{font-size:16px;font-style:italic;color:var(--text-2);border-left:2px solid var(--gold);padding-left:16px;text-align:left;max-width:480px;margin:0 auto}
+    .vp-bar{position:absolute;bottom:0;left:0;right:0;height:3px;background:var(--bg-3)}
+    .vp-bar-fill{height:100%;background:var(--gold);width:0;animation:vpBar 8s linear forwards}
+    @keyframes vpBar{to{width:100%}}
+
+    /* ===== PESA SECTION ===== */
+    .pesa{padding:120px 0;background:var(--bg-1);overflow:hidden}
+    .pesa h2{font-size:clamp(34px,5vw,64px);color:var(--text-1);margin-bottom:8px}
+    .pesa-sub{color:var(--text-2);font-size:18px;font-weight:300;margin-bottom:60px}
+
+    /* Timeline */
+    .tl-wrap{padding:0 40px;max-width:1200px;margin:0 auto}
+    .tl-scroll{overflow-x:auto;scrollbar-width:none;cursor:grab;-webkit-overflow-scrolling:touch}
+    .tl-scroll::-webkit-scrollbar{display:none}
+    .tl-scroll.drag{cursor:grabbing}
+    .tl-row{display:flex;align-items:flex-start;min-width:700px;padding:40px 0 60px;position:relative}
+    .tl-rail{position:absolute;left:0;right:0;top:calc(40px + 60px + 8px);height:2px;background:var(--border);z-index:0}
+    .tl-rail::after{content:'';position:absolute;top:6px;left:0;right:0;height:2px;background:var(--border-sub)}
+
+    .tl-stop{flex:1;display:flex;flex-direction:column;align-items:center;cursor:pointer;position:relative;z-index:1}
+    .tl-dot{width:16px;height:16px;border:2px solid var(--border);background:var(--bg-1);border-radius:50%;margin-top:60px;margin-bottom:16px;transition:.25s var(--ease)}
+    .tl-stop:hover .tl-dot,.tl-stop.on .tl-dot{border-color:var(--gold);background:var(--gold-dim);box-shadow:0 0 16px var(--gold-glow)}
+    .tl-yr{font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:600;color:var(--text-3);letter-spacing:.05em;transition:color .2s}
+    .tl-stop:hover .tl-yr,.tl-stop.on .tl-yr{color:var(--gold)}
+
+    /* Timeline cards */
+    .tl-cards{max-width:1200px;margin:0 auto;padding:0 40px 80px}
+    .tl-card{display:none;animation:fadeUp .35s ease forwards;background:var(--bg-3);border:1px solid var(--border);border-top:2px solid var(--gold);padding:40px}
+    .tl-card.show{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+    @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+    .tc-tag{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.15em;color:var(--gold);margin-bottom:12px}
+    .tc-title{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;color:var(--text-1);margin-bottom:14px}
+    .tc-body{color:var(--text-2);line-height:1.8;font-size:15px}
+    .tc-stat-val{font-family:'Space Grotesk',sans-serif;font-size:44px;font-weight:700;color:var(--gold);line-height:1;margin-bottom:6px}
+    .tc-stat-lbl{font-size:13px;color:var(--text-2)}
+
+    /* Big result */
+    .pesa-result{max-width:1200px;margin:0 auto;padding:60px 40px;border-top:1px solid var(--border);display:flex;align-items:center;gap:60px}
+    .result-num{font-family:'Space Grotesk',sans-serif;font-size:clamp(64px,10vw,130px);font-weight:700;color:var(--gold);line-height:1;white-space:nowrap}
+    .result-ctx p{font-size:17px;color:var(--text-2);line-height:1.7}
+    .result-ctx strong{color:var(--text-1)}
+
+    /* ===== SEGMENTATION ===== */
+    .seg{padding:120px 0;background:var(--bg-2)}
+    .seg h2{font-size:clamp(30px,4vw,56px);color:var(--text-1);margin-bottom:56px;max-width:640px}
+    .seg-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px}
+    .seg-card{background:var(--bg-3);border:1px solid var(--border);padding:48px;position:relative;overflow:hidden;transition:.25s var(--ease)}
+    .seg-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:transparent;transition:background .3s}
+    .seg-card:hover{background:var(--bg-4)}
+    .seg-card:hover::before{background:var(--gold)}
+    .seg-tag{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);background:var(--gold-dim);border:1px solid var(--gold-bdr);padding:4px 10px;display:inline-block;margin-bottom:22px}
+    .seg-card h3{font-size:30px;color:var(--text-1);margin-bottom:18px}
+    .seg-card p{color:var(--text-2);line-height:1.8;margin-bottom:36px;font-size:15px}
+    .seg-ghost{position:absolute;bottom:32px;right:40px;font-family:'Space Grotesk',sans-serif;font-size:110px;font-weight:700;color:rgba(201,149,42,.04);line-height:1;pointer-events:none;user-select:none}
+
+    /* ===== KNOWLEDGE ===== */
+    .know{padding:120px 0;background:var(--bg-1)}
+    .know h2{font-size:clamp(30px,4vw,56px);color:var(--text-1);margin-bottom:56px}
+    .reports{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border)}
+    .rcard{background:var(--bg-2);padding:40px;display:flex;flex-direction:column;cursor:pointer;transition:.25s var(--ease);position:relative;overflow:hidden}
+    .rcard::after{content:'';position:absolute;inset:0;background:var(--gold-dim);opacity:0;transition:opacity .3s}
+    .rcard:hover{background:var(--bg-3)}
+    .rcard:hover::after{opacity:1}
+    .rcard>*{position:relative;z-index:1}
+    .r-num{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.15em;color:var(--gold);margin-bottom:6px}
+    .r-tag{font-family:'JetBrains Mono',monospace;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-3);margin-bottom:18px;padding-bottom:18px;border-bottom:1px solid var(--border)}
+    .rcard h3{font-size:20px;color:var(--text-1);margin-bottom:10px;line-height:1.3}
+    .rcard p{font-size:14px;color:var(--text-2);line-height:1.7;flex:1;margin-bottom:28px}
+    .r-footer{display:flex;align-items:center;justify-content:space-between;padding-top:18px;border-top:1px solid var(--border)}
+    .r-aud{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.08em;color:var(--gold)}
+    .r-arr{color:var(--gold);font-size:18px;transition:transform .2s}
+    .rcard:hover .r-arr{transform:translateX(4px)}
+
+    /* ===== FINAL CTA ===== */
+    .cta-sec{padding:160px 0;background:var(--bg-0);position:relative;overflow:hidden}
+    .cta-sec::before{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 60% 40% at 50% 100%,rgba(201,149,42,.07) 0%,transparent 70%)}
+    .cta-inner{position:relative;z-index:1;display:grid;grid-template-columns:1fr 1fr;gap:80px;align-items:start}
+    .cta-left{display:flex;flex-direction:column}
+    .cta-logo{height:44px;width:auto;filter:brightness(0) invert(1);margin-bottom:40px}
+    .cta-logo-fallback{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700;color:var(--text-1);margin-bottom:40px;letter-spacing:-.02em}
+    .cta-headline{font-size:clamp(34px,5vw,68px);color:var(--text-1);margin-bottom:20px;line-height:1.05}
+    .cta-headline span{color:var(--gold)}
+    .cta-tagline{font-size:16px;color:var(--text-2);line-height:1.7}
+
+    /* Form */
+    .cform{background:var(--bg-2);border:1px solid var(--border);padding:48px}
+    .cform-title{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;color:var(--text-1);margin-bottom:30px}
+    .fg{margin-bottom:18px}
+    .fl{display:block;font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--text-3);margin-bottom:7px}
+    .fi,.fta{width:100%;background:var(--bg-3);border:1px solid var(--border);color:var(--text-1);padding:13px 16px;font-family:'Inter',sans-serif;font-size:15px;transition:border-color .2s;outline:none;resize:none}
+    .fi:focus,.fta:focus{border-color:var(--gold)}
+    .fi::placeholder,.fta::placeholder{color:var(--text-3)}
+    .fta{height:96px}
+    .frow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+    .fcheck{display:flex;align-items:flex-start;gap:12px;margin-bottom:28px;cursor:pointer}
+    .fcheck input{width:16px;height:16px;margin-top:2px;accent-color:var(--gold);cursor:pointer;flex-shrink:0}
+    .fcheck span{font-size:12px;color:var(--text-3);line-height:1.6}
+    .fcheck a{color:var(--gold)}
+    .fsub{width:100%;padding:15px;background:var(--gold);color:var(--bg-0);font-family:'Space Grotesk',sans-serif;font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;transition:.25s var(--ease);border:none;cursor:pointer}
+    .fsub:hover{background:var(--gold-lt);box-shadow:0 8px 40px var(--gold-glow)}
+
+    /* ===== FOOTER ===== */
+    .footer{background:var(--bg-0);border-top:1px solid var(--border);padding:28px 0}
+    .footer-inner{display:flex;align-items:center;justify-content:space-between}
+    .footer-logo{display:flex;align-items:center;gap:12px}
+    .footer-logo img{height:22px;filter:brightness(0) invert(1);opacity:.45}
+    .footer-copy{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.08em;color:var(--text-3)}
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar{width:4px}
+    ::-webkit-scrollbar-track{background:var(--bg-0)}
+    ::-webkit-scrollbar-thumb{background:var(--border)}
+    ::-webkit-scrollbar-thumb:hover{background:var(--gold-dk)}
+
+    /* ===== RESPONSIVE ===== */
+    @media(max-width:900px){
+      .container,.nav-inner,.tl-wrap,.tl-cards,.pesa-result,.cta-inner{padding-left:20px;padding-right:20px}
+      .seg-grid,.reports,.cta-inner{grid-template-columns:1fr}
+      .tl-card.show{grid-template-columns:1fr}
+      .pesa-result{flex-direction:column;gap:20px}
+      .frow{grid-template-columns:1fr}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ========================= NAV ========================= -->
+<nav class="nav" id="nav">
+  <div class="nav-inner">
+    <div class="nav-logo">
+      <img src="https://pfr.pl/system/files/image/2024-07/PFR_SA_logo.svg"
+           alt="PFR"
+           onerror="this.style.display='none';document.getElementById('navFallback').style.display='block'">
+      <span id="navFallback" style="display:none" class="nav-logo-fallback">PFR S.A.</span>
+      <div class="nav-divider"></div>
+      <span class="nav-team">Team Poland</span>
+    </div>
+    <a href="#contact" class="btn-gold">Umów spotkanie</a>
+  </div>
+</nav>
+
+<!-- ========================= HERO ========================= -->
+<section class="hero" id="hero">
+  <div class="hero-bg"></div>
+  <canvas id="starCanvas"></canvas>
+
+  <!-- City + train scene (single inline SVG) -->
+  <div class="hero-scene">
+    <svg id="sceneSvg" width="100%" height="100%" viewBox="0 0 1440 260"
+         preserveAspectRatio="xMidYMax slice" xmlns="http://www.w3.org/2000/svg">
+
+      <!-- ---- BUILDINGS ---- -->
+      <rect x="0"    y="80"  width="55"  height="180" fill="#0d1220"/>
+      <rect x="30"   y="50"  width="30"  height="210" fill="#0e1421"/>
+      <rect x="34"   y="38"  width="6"   height="12"  fill="#c9952a" opacity=".5"/>
+      <rect x="55"   y="110" width="45"  height="150" fill="#0c1118"/>
+      <rect x="90"   y="70"  width="35"  height="190" fill="#0d1220"/>
+      <rect x="120"  y="95"  width="60"  height="165" fill="#0e1421"/>
+      <rect x="150"  y="60"  width="20"  height="35"  fill="#0e1421"/>
+      <rect x="157"  y="48"  width="6"   height="12"  fill="#c9952a" opacity=".45"/>
+      <rect x="180"  y="130" width="40"  height="130" fill="#0b1018"/>
+      <rect x="215"  y="80"  width="50"  height="180" fill="#0d1220"/>
+      <rect x="260"  y="100" width="35"  height="160" fill="#0c1118"/>
+      <rect x="290"  y="55"  width="55"  height="205" fill="#0d1220"/>
+      <rect x="310"  y="40"  width="12"  height="15"  fill="#0d1220"/>
+      <rect x="314"  y="28"  width="4"   height="12"  fill="#c9952a" opacity=".55"/>
+      <rect x="340"  y="120" width="45"  height="140" fill="#0b1018"/>
+      <rect x="380"  y="90"  width="40"  height="170" fill="#0e1421"/>
+      <rect x="415"  y="65"  width="50"  height="195" fill="#0d1220"/>
+      <rect x="420"  y="48"  width="14"  height="17"  fill="#0d1220"/>
+      <rect x="425"  y="36"  width="4"   height="12"  fill="#c9952a" opacity=".4"/>
+      <rect x="460"  y="135" width="38"  height="125" fill="#0c1118"/>
+      <rect x="495"  y="75"  width="55"  height="185" fill="#0d1220"/>
+      <rect x="545"  y="100" width="42"  height="160" fill="#0e1421"/>
+      <rect x="580"  y="60"  width="48"  height="200" fill="#0d1220"/>
+      <rect x="590"  y="44"  width="12"  height="16"  fill="#0d1220"/>
+      <rect x="594"  y="32"  width="4"   height="12"  fill="#c9952a" opacity=".5"/>
+      <rect x="620"  y="115" width="50"  height="145" fill="#0b1018"/>
+      <rect x="665"  y="85"  width="45"  height="175" fill="#0d1220"/>
+      <rect x="705"  y="105" width="40"  height="155" fill="#0c1118"/>
+      <rect x="740"  y="70"  width="55"  height="190" fill="#0e1421"/>
+      <rect x="755"  y="52"  width="12"  height="18"  fill="#0e1421"/>
+      <rect x="759"  y="40"  width="4"   height="12"  fill="#c9952a" opacity=".45"/>
+      <rect x="790"  y="125" width="45"  height="135" fill="#0d1220"/>
+      <rect x="830"  y="80"  width="50"  height="180" fill="#0c1118"/>
+      <rect x="875"  y="60"  width="40"  height="200" fill="#0d1220"/>
+      <rect x="880"  y="44"  width="10"  height="16"  fill="#0d1220"/>
+      <rect x="883"  y="32"  width="4"   height="12"  fill="#c9952a" opacity=".5"/>
+      <rect x="910"  y="110" width="55"  height="150" fill="#0b1018"/>
+      <rect x="960"  y="75"  width="42"  height="185" fill="#0e1421"/>
+      <rect x="995"  y="95"  width="50"  height="165" fill="#0d1220"/>
+      <rect x="1040" y="60"  width="40"  height="200" fill="#0c1118"/>
+      <rect x="1044" y="44"  width="10"  height="16"  fill="#0c1118"/>
+      <rect x="1047" y="32"  width="4"   height="12"  fill="#c9952a" opacity=".45"/>
+      <rect x="1075" y="120" width="50"  height="140" fill="#0d1220"/>
+      <rect x="1120" y="80"  width="45"  height="180" fill="#0e1421"/>
+      <rect x="1160" y="55"  width="55"  height="205" fill="#0d1220"/>
+      <rect x="1170" y="40"  width="12"  height="15"  fill="#0d1220"/>
+      <rect x="1174" y="28"  width="4"   height="12"  fill="#c9952a" opacity=".5"/>
+      <rect x="1210" y="100" width="40"  height="160" fill="#0c1118"/>
+      <rect x="1245" y="70"  width="55"  height="190" fill="#0d1220"/>
+      <rect x="1295" y="90"  width="45"  height="170" fill="#0b1018"/>
+      <rect x="1335" y="60"  width="50"  height="200" fill="#0e1421"/>
+      <rect x="1380" y="110" width="60"  height="150" fill="#0d1220"/>
+
+      <!-- Window lights -->
+      <rect x="35"   y="70"  width="6" height="4" fill="#c9952a" opacity=".25"/>
+      <rect x="95"   y="88"  width="6" height="4" fill="#8da9c4" opacity=".2"/>
+      <rect x="160"  y="72"  width="5" height="3" fill="#c9952a" opacity=".3"/>
+      <rect x="225"  y="96"  width="6" height="4" fill="#8da9c4" opacity=".2"/>
+      <rect x="305"  y="68"  width="5" height="3" fill="#c9952a" opacity=".28"/>
+      <rect x="395"  y="104" width="6" height="4" fill="#8da9c4" opacity=".2"/>
+      <rect x="430"  y="78"  width="5" height="3" fill="#c9952a" opacity=".3"/>
+      <rect x="505"  y="92"  width="6" height="4" fill="#8da9c4" opacity=".22"/>
+      <rect x="598"  y="72"  width="5" height="3" fill="#c9952a" opacity=".28"/>
+      <rect x="672"  y="100" width="6" height="4" fill="#8da9c4" opacity=".2"/>
+      <rect x="762"  y="64"  width="5" height="3" fill="#c9952a" opacity=".3"/>
+      <rect x="840"  y="96"  width="6" height="4" fill="#8da9c4" opacity=".2"/>
+      <rect x="888"  y="58"  width="5" height="3" fill="#c9952a" opacity=".28"/>
+      <rect x="968"  y="90"  width="6" height="4" fill="#8da9c4" opacity=".2"/>
+      <rect x="1050" y="74"  width="5" height="3" fill="#c9952a" opacity=".3"/>
+      <rect x="1125" y="98"  width="6" height="4" fill="#8da9c4" opacity=".2"/>
+      <rect x="1178" y="54"  width="5" height="3" fill="#c9952a" opacity=".28"/>
+      <rect x="1252" y="88"  width="6" height="4" fill="#8da9c4" opacity=".22"/>
+      <rect x="1298" y="106" width="5" height="3" fill="#c9952a" opacity=".3"/>
+      <rect x="1342" y="76"  width="6" height="4" fill="#8da9c4" opacity=".2"/>
+
+      <!-- Ground -->
+      <rect x="0" y="238" width="1440" height="22" fill="#07090e"/>
+      <!-- Rail tracks -->
+      <line x1="0" y1="230" x2="1440" y2="230" stroke="#1e2535" stroke-width="2"/>
+      <line x1="0" y1="236" x2="1440" y2="236" stroke="#1a2030" stroke-width="2"/>
+      <!-- Sleepers -->
+      <line x1="50"  y1="230" x2="50"  y2="238" stroke="#141922" stroke-width="3"/>
+      <line x1="120" y1="230" x2="120" y2="238" stroke="#141922" stroke-width="3"/>
+      <line x1="190" y1="230" x2="190" y2="238" stroke="#141922" stroke-width="3"/>
+      <line x1="260" y1="230" x2="260" y2="238" stroke="#141922" stroke-width="3"/>
+      <line x1="330" y1="230" x2="330" y2="238" stroke="#141922" stroke-width="3"/>
+      <line x1="400" y1="230" x2="400" y2="238" stroke="#141922" stroke-width="3"/>
+      <line x1="470" y1="230" x2="470" y2="238" stroke="#141922" stroke-width="3"/>
+      <line x1="540" y1="230" x2="540" y2="238" stroke="#141922" stroke-width="3"/>
+      <line x1="610" y1="230" x2="610" y2="238" stroke="#141922" stroke-width="3"/>
+      <line x1="680" y1="230" x2="680" y2="238" stroke="#141922" stroke-width="3"/>
+      <line x1="750" y1="230" x2="750" y2="238" stroke="#141922" stroke-width="3"/>
+      <line x1="820" y1="230" x2="820" y2="238" stroke="#141922" stroke-width="3"/>
+      <line x1="890" y1="230" x2="890" y2="238" stroke="#141922" stroke-width="3"/>
+      <line x1="960" y1="230" x2="960" y2="238" stroke="#141922" stroke-width="3"/>
+      <line x1="1030" y1="230" x2="1030" y2="238" stroke="#141922" stroke-width="3"/>
+      <line x1="1100" y1="230" x2="1100" y2="238" stroke="#141922" stroke-width="3"/>
+      <line x1="1170" y1="230" x2="1170" y2="238" stroke="#141922" stroke-width="3"/>
+      <line x1="1240" y1="230" x2="1240" y2="238" stroke="#141922" stroke-width="3"/>
+      <line x1="1310" y1="230" x2="1310" y2="238" stroke="#141922" stroke-width="3"/>
+      <line x1="1380" y1="230" x2="1380" y2="238" stroke="#141922" stroke-width="3"/>
+
+      <!-- ---- TRAIN (animated group via JS) ---- -->
+      <defs>
+        <linearGradient id="lg1" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%"   stop-color="#1c2840"/>
+          <stop offset="100%" stop-color="#0c1018"/>
+        </linearGradient>
+        <linearGradient id="lg2" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%"   stop-color="#1c2840"/>
+          <stop offset="100%" stop-color="#0c1018"/>
+        </linearGradient>
+        <filter id="glow">
+          <feGaussianBlur stdDeviation="3" result="blur"/>
+          <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+
+      <g id="trainGroup">
+        <!-- Speed lines -->
+        <line x1="-340" y1="195" x2="-20" y2="195" stroke="rgba(201,149,42,.12)" stroke-width="2.5"/>
+        <line x1="-310" y1="190" x2="-20" y2="190" stroke="rgba(201,149,42,.07)" stroke-width="1.5"/>
+        <line x1="-280" y1="200" x2="-20" y2="200" stroke="rgba(201,149,42,.07)" stroke-width="1.5"/>
+
+        <!-- Wagon 2 (rear) -->
+        <rect x="-110" y="170" width="120" height="54" rx="1" fill="#0c1018"/>
+        <rect x="-105" y="176" width="26"  height="16" rx="1" fill="#0b3060" opacity=".55"/>
+        <rect x="-72"  y="176" width="26"  height="16" rx="1" fill="#0b3060" opacity=".45"/>
+        <rect x="-39"  y="176" width="22"  height="16" rx="1" fill="#0b3060" opacity=".4"/>
+        <rect x="-110" y="218" width="120" height="3"  fill="#c9952a" opacity=".4"/>
+        <circle cx="-85"  cy="227" r="9" fill="#07090e" stroke="#1e2535" stroke-width="2"/>
+        <circle cx="-55"  cy="227" r="9" fill="#07090e" stroke="#1e2535" stroke-width="2"/>
+        <circle cx="-20"  cy="227" r="9" fill="#07090e" stroke="#1e2535" stroke-width="2"/>
+        <rect x="-115" y="196" width="5"   height="6"  fill="#1e2535"/>
+        <rect x="8"    y="196" width="5"   height="6"  fill="#1e2535"/>
+
+        <!-- Wagon 1 -->
+        <rect x="13"  y="168" width="130" height="56" rx="1" fill="#0d1220"/>
+        <rect x="18"  y="174" width="30"  height="18" rx="1" fill="#0b3060" opacity=".6"/>
+        <rect x="55"  y="174" width="28"  height="18" rx="1" fill="#0b3060" opacity=".5"/>
+        <rect x="90"  y="174" width="28"  height="18" rx="1" fill="#0b3060" opacity=".45"/>
+        <rect x="18"  y="174" width="30"  height="3"  fill="rgba(100,180,255,.12)"/>
+        <rect x="13"  y="218" width="130" height="3"  fill="#c9952a" opacity=".55"/>
+        <circle cx="38"  cy="228" r="9"  fill="#07090e" stroke="#1e2535" stroke-width="2"/>
+        <circle cx="68"  cy="228" r="9"  fill="#07090e" stroke="#1e2535" stroke-width="2"/>
+        <circle cx="105" cy="228" r="9"  fill="#07090e" stroke="#1e2535" stroke-width="2"/>
+        <circle cx="130" cy="228" r="9"  fill="#07090e" stroke="#1e2535" stroke-width="2"/>
+        <rect x="8"   y="194" width="5"  height="6"   fill="#1e2535"/>
+        <rect x="140" y="194" width="5"  height="6"   fill="#1e2535"/>
+
+        <!-- Locomotive -->
+        <rect x="145" y="164" width="170" height="60" rx="1" fill="url(#lg1)"/>
+        <!-- Nose -->
+        <path d="M315,164 L355,164 L375,175 L375,216 L355,224 L315,224 Z" fill="url(#lg2)"/>
+        <!-- Windows loco -->
+        <rect x="155" y="172" width="32" height="20" rx="1" fill="#0a3a70" opacity=".8"/>
+        <rect x="195" y="172" width="28" height="20" rx="1" fill="#0a3a70" opacity=".7"/>
+        <rect x="232" y="172" width="28" height="20" rx="1" fill="#0a3a70" opacity=".6"/>
+        <rect x="268" y="172" width="30" height="20" rx="1" fill="#0a3a70" opacity=".5"/>
+        <rect x="155" y="172" width="32" height="3"  fill="rgba(120,195,255,.15)"/>
+        <!-- PFR stripe -->
+        <rect x="145" y="218" width="230" height="4" fill="#c9952a" opacity=".85"/>
+        <!-- Headlight -->
+        <rect x="362" y="183" width="13" height="14" rx="1" fill="#fffff0" opacity=".95" filter="url(#glow)"/>
+        <rect x="373" y="180" width="22" height="20" rx="1" fill="rgba(255,255,200,.1)"/>
+        <!-- Wheels loco -->
+        <circle cx="170" cy="228" r="9"  fill="#07090e" stroke="#1e2535" stroke-width="2"/>
+        <circle cx="202" cy="228" r="9"  fill="#07090e" stroke="#1e2535" stroke-width="2"/>
+        <circle cx="270" cy="228" r="9"  fill="#07090e" stroke="#1e2535" stroke-width="2"/>
+        <circle cx="302" cy="228" r="9"  fill="#07090e" stroke="#1e2535" stroke-width="2"/>
+        <circle cx="334" cy="228" r="9"  fill="#07090e" stroke="#1e2535" stroke-width="2"/>
+        <rect x="140" y="192" width="5"  height="6"   fill="#1e2535"/>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Blueprint overlay -->
+  <div class="blueprint" id="blueprint">
+    <div class="bp-grid"></div>
+    <svg class="bp-svg" xmlns="http://www.w3.org/2000/svg">
+      <line x1="18%" y1="28%" x2="34%" y2="28%" stroke="rgba(201,149,42,.35)" stroke-width=".5" stroke-dasharray="4,4"/>
+      <text x="35%" y="28%" fill="rgba(201,149,42,.55)" font-family="JetBrains Mono,monospace" font-size="10" dy="4">v = 280 km/h</text>
+      <line x1="55%" y1="22%" x2="70%" y2="22%" stroke="rgba(201,149,42,.3)" stroke-width=".5" stroke-dasharray="4,4"/>
+      <text x="42%" y="22%" fill="rgba(201,149,42,.5)" font-family="JetBrains Mono,monospace" font-size="10" dy="4">PESA SA · #PFR_INV_2018</text>
+      <line x1="8%"  y1="58%" x2="22%" y2="58%" stroke="rgba(201,149,42,.28)" stroke-width=".5" stroke-dasharray="4,4"/>
+      <text x="23%" y="58%" fill="rgba(201,149,42,.45)" font-family="JetBrains Mono,monospace" font-size="10" dy="4">ROI: +761M PLN</text>
+      <line x1="68%" y1="52%" x2="82%" y2="52%" stroke="rgba(201,149,42,.28)" stroke-width=".5" stroke-dasharray="4,4"/>
+      <text x="52%" y="52%" fill="rgba(201,149,42,.45)" font-family="JetBrains Mono,monospace" font-size="10" dy="4">Bydgoszcz → Leipzig</text>
+      <!-- Corner markers -->
+      <line x1="3%"  y1="6%"  x2="3%"  y2="10%" stroke="rgba(201,149,42,.5)" stroke-width="1"/>
+      <line x1="3%"  y1="6%"  x2="8%"  y2="6%"  stroke="rgba(201,149,42,.5)" stroke-width="1"/>
+      <line x1="97%" y1="90%" x2="97%" y2="94%" stroke="rgba(201,149,42,.5)" stroke-width="1"/>
+      <line x1="92%" y1="94%" x2="97%" y2="94%" stroke="rgba(201,149,42,.5)" stroke-width="1"/>
+    </svg>
+  </div>
+
+  <!-- Content -->
+  <div class="hero-content">
+    <div class="hero-eyebrow">Inżynieria finansowa na skalę Europy</div>
+    <h1>PFR. Team Poland.<br><em>Przejmujemy rynki.</em></h1>
+    <p class="hero-sub">PFR to zorientowana na zysk spółka,<br>oparta na twardych inwestycjach.</p>
+    <button class="btn-play" id="playBtn">
+      <div class="play-ring">
+        <span class="pulse-a"></span>
+        <span class="pulse-b"></span>
+        <div class="play-circle">
+          <svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+      </div>
+      <div class="play-label">
+        <span class="t1">Obejrzyj spot</span>
+        <span class="t2">// PFR Showreel 2026</span>
+      </div>
+    </button>
+  </div>
+</section>
+
+<!-- ========================= VIDEO MODAL ========================= -->
+<div class="modal" id="modal">
+  <div class="modal-bg" id="modalBg"></div>
+  <div class="modal-box">
+    <button class="modal-close" id="modalClose">✕</button>
+    <div class="vp">
+      <div class="vp-grad"></div>
+      <div class="ticker">
+        <span class="ticker-tag">BREAKING</span>
+        <span class="ticker-text">Polska PESA finalizuje przejęcie HeiterBlick GmbH &mdash; polskie koleje podbijają rynek Niemiec &nbsp;&nbsp;&nbsp;&nbsp; PFR: 761 mln zł zwrotu do budżetu &nbsp;&nbsp;&nbsp;&nbsp; Team Poland: Polska staje się rynkowym drapieżnikiem</span>
+      </div>
+      <div class="vp-body">
+        <h2 class="vp-headline">Polska <span>PESA</span> przejmuje<br>HeiterBlick GmbH</h2>
+        <p class="vp-narrator">&ldquo;Myślisz, że to cud? W biznesie nie ma cudów. Jest inżynieria.&rdquo;</p>
+      </div>
+      <div class="vp-bar"><div class="vp-bar-fill" id="vpBar"></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ========================= PESA BENCHMARK ========================= -->
+<section class="pesa" id="pesa">
+  <div class="container">
+    <div class="section-label">Proof of Concept</div>
+    <h2>Benchmark: PESA</h2>
+    <p class="pesa-sub">Od skraju bankructwa do przejęcia europejskiego giganta &mdash; w 8 lat.</p>
+  </div>
+
+  <div class="tl-wrap">
+    <div class="tl-scroll" id="tlScroll">
+      <div class="tl-row">
+        <div class="tl-rail"></div>
+        <div class="tl-stop on"  data-i="0"><div class="tl-dot"></div><div class="tl-yr">2018</div></div>
+        <div class="tl-stop"     data-i="1"><div class="tl-dot"></div><div class="tl-yr">2019</div></div>
+        <div class="tl-stop"     data-i="2"><div class="tl-dot"></div><div class="tl-yr">2021</div></div>
+        <div class="tl-stop"     data-i="3"><div class="tl-dot"></div><div class="tl-yr">2023</div></div>
+        <div class="tl-stop"     data-i="4"><div class="tl-dot"></div><div class="tl-yr">2026 ★</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="tl-cards">
+    <!-- 0 · 2018 -->
+    <div class="tl-card show" data-i="0">
+      <div>
+        <div class="tc-tag">// 2018 &mdash; Wejście strategiczne</div>
+        <div class="tc-title">PESA na skraju bankructwa</div>
+        <p class="tc-body">PESA Bydgoszcz &mdash; jeden z największych producentów taboru kolejowego w Polsce &mdash; znalazła się w spirali zadłużenia. Tradycyjne instytucje finansowe odmówiły pomocy. PFR wchodzi jako inwestor strategiczny z intencją ekspansji, nie ratunku.</p>
+      </div>
+      <div>
+        <div class="tc-stat-val">1,5 mld</div>
+        <div class="tc-stat-lbl" style="margin-bottom:28px">PLN &mdash; łączna wartość zaangażowania PFR</div>
+        <div class="tc-stat-val">500 mln</div>
+        <div class="tc-stat-lbl">PLN przeznaczonych na robotyzację i nowe technologie</div>
+      </div>
+    </div>
+    <!-- 1 · 2019 -->
+    <div class="tl-card" data-i="1">
+      <div>
+        <div class="tc-tag">// 2019 &mdash; Restrukturyzacja operacyjna</div>
+        <div class="tc-title">Inżynieria finansowa w działaniu</div>
+        <p class="tc-body">PFR przeprowadza głęboką restrukturyzację operacyjną. Likwidacja długu krótkoterminowego, wdrożenie nowego modelu zarządzania i łańcucha dostaw. To nie była pomoc &mdash; to była reanimacja z intencją ekspansji na rynki zachodnie.</p>
+      </div>
+      <div>
+        <div class="tc-stat-val">&minus;68%</div>
+        <div class="tc-stat-lbl" style="margin-bottom:28px">Redukcja kosztów operacyjnych w ciągu 18 miesięcy</div>
+        <div class="tc-stat-val">12</div>
+        <div class="tc-stat-lbl">Nowych kontraktów eksportowych po restrukturyzacji</div>
+      </div>
+    </div>
+    <!-- 2 · 2021 -->
+    <div class="tl-card" data-i="2">
+      <div>
+        <div class="tc-tag">// 2021 &mdash; Ekspansja technologiczna</div>
+        <div class="tc-title">500 mln PLN na robotyzację</div>
+        <p class="tc-body">Wdrożenie zaawansowanych linii produkcyjnych. PESA staje się jednym z najbardziej zautomatyzowanych producentów taboru w Europie Środkowo-Wschodniej. Zdolność eksportowa rośnie o 240%.</p>
+      </div>
+      <div>
+        <div class="tc-stat-val">+240%</div>
+        <div class="tc-stat-lbl" style="margin-bottom:28px">Wzrost zdolności eksportowej</div>
+        <div class="tc-stat-val">7</div>
+        <div class="tc-stat-lbl">Europejskich rynków obsługiwanych przez PESA</div>
+      </div>
+    </div>
+    <!-- 3 · 2023 -->
+    <div class="tl-card" data-i="3">
+      <div>
+        <div class="tc-tag">// 2023 &mdash; Identyfikacja celu</div>
+        <div class="tc-title">HeiterBlick GmbH na celowniku</div>
+        <p class="tc-body">PFR i PESA identyfikują HeiterBlick GmbH &mdash; niemieckiego producenta tramwajów &mdash; jako cel strategicznej akwizycji. Budowa struktury finansowania transakcji i finalizacja due diligence.</p>
+      </div>
+      <div>
+        <div class="tc-stat-val">DE</div>
+        <div class="tc-stat-lbl" style="margin-bottom:28px">Wejście na rynek niemiecki &mdash; cel strategiczny PFR</div>
+        <div class="tc-stat-val">M&amp;A</div>
+        <div class="tc-stat-lbl">Strukturyzowane finansowanie przejęcia &gt;500 mln PLN</div>
+      </div>
+    </div>
+    <!-- 4 · 2026 -->
+    <div class="tl-card" data-i="4">
+      <div>
+        <div class="tc-tag">// 2026 &mdash; Finał. Akwizycja.</div>
+        <div class="tc-title">PESA przejmuje HeiterBlick GmbH</div>
+        <p class="tc-body">Polska spółka finalizuje przejęcie niemieckiego giganta tramwajowego. PESA staje się dominującym dostawcą taboru w Europie Środkowej. Polskie koleje dyktują warunki na rynkach, które wcześniej dominowały nad Polską.</p>
+      </div>
+      <div>
+        <div class="tc-stat-val" id="cardCounter">0</div>
+        <div class="tc-stat-lbl" style="margin-bottom:28px">mln PLN &mdash; zwrot do budżetu państwa</div>
+        <div class="tc-stat-val">1ˢᵗ</div>
+        <div class="tc-stat-lbl">Polskie przejęcie w segmencie taboru kolejowego w Niemczech</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Big counter -->
+  <div class="pesa-result" id="pesaResult">
+    <div class="result-num" id="bigCounter">0</div>
+    <div class="result-ctx">
+      <div class="section-label" style="margin-bottom:10px">Wynik finansowy inwestycji PFR</div>
+      <p><strong>761 mln zł zysku</strong> przekazanego do budżetu państwa.<br>W biznesie nie ma cudów. Jest inżynieria.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= SEGMENTATION ========================= -->
+<section class="seg">
+  <div class="container">
+    <div class="section-label">Wybierz swój cel</div>
+    <h2>Kim jesteś<br>w Team Poland?</h2>
+    <div class="seg-grid">
+      <!-- Card A -->
+      <div class="seg-card">
+        <div class="seg-tag">C-Level / Zarząd</div>
+        <h3>Czas na skalę</h3>
+        <p>Wzrost organiczny to za mało, by dyktować warunki w Europie. Planujesz akwizycję zagranicznej konkurencji? Tam, gdzie tradycyjne banki zderzają się z limitami ryzyka, my dajemy twardy lewar kapitałowy. Dostarczamy finansowanie strukturyzowane na transakcje rzędu setek milionów złotych &mdash; bez urzędniczego gorsetu i presji na szybki exit. My zapewniamy inżynierię finansową, Ty przejmujesz udziały w rynku.</p>
+        <a href="#contact" class="btn-outline">Umów spotkanie &rarr;</a>
+        <div class="seg-ghost">A</div>
+      </div>
+      <!-- Card B -->
+      <div class="seg-card">
+        <div class="seg-tag">Founder / Tech / Scale-up</div>
+        <h3>Global Runway</h3>
+        <p>PFR dostarcza potężny zastrzyk Smart Money, który pozwoli Twojej technologii przejść do globalnej dominacji &mdash; na Twoich warunkach. Rozumiemy hardware i skalowanie. Nie buduj firmy po to, by dać się tanio wykupić zachodniej konkurencji. Z naszym kapitałem to Ty staniesz się rynkowym drapieżnikiem.</p>
+        <a href="#contact" class="btn-outline">Umów spotkanie &rarr;</a>
+        <div class="seg-ghost">B</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= KNOWLEDGE CENTER ========================= -->
+<section class="know">
+  <div class="container">
+    <div class="section-label">Data Room</div>
+    <h2>Twarde dane<br>zamiast opinii</h2>
+    <div class="reports">
+      <div class="rcard">
+        <div class="r-num">RAPORT &mdash; 01</div>
+        <div class="r-tag">M&amp;A &middot; STRUKTURYZOWANIE &middot; CFO</div>
+        <h3>Anatomia Przejęcia</h3>
+        <p>Jak ułożyliśmy strukturę finansowania zakupu HeiterBlick GmbH. Mechanizmy SPV, finansowania pomostowego i equity rollover w transakcji cross-border.</p>
+        <div class="r-footer">
+          <span class="r-aud">Czytanie dla CFO</span>
+          <span class="r-arr">&rarr;</span>
+        </div>
+      </div>
+      <div class="rcard">
+        <div class="r-num">RAPORT &mdash; 02</div>
+        <div class="r-tag">VENTURE &middot; EQUITY &middot; FOUNDERS</div>
+        <h3>Pułapka Szybkiego Exitu</h3>
+        <p>Dlaczego polskie startupy za wcześnie oddają udziały zachodnim funduszom? Analiza 48 transakcji i co założyciele stracili, oddając kontrolę przed rundą B.</p>
+        <div class="r-footer">
+          <span class="r-aud">Czytanie dla Founderów</span>
+          <span class="r-arr">&rarr;</span>
+        </div>
+      </div>
+      <div class="rcard">
+        <div class="r-num">RAPORT &mdash; 03</div>
+        <div class="r-tag">ANALITYKA &middot; ROI &middot; MEDIA</div>
+        <h3>Biała Księga ROI</h3>
+        <p>Raport analityczny o tym, jak kapitał państwowy generuje zwroty rzędu setek milionów złotych. Metodologia wyceny, benchmarki europejskie, dane audytowe.</p>
+        <div class="r-footer">
+          <span class="r-aud">Dla dziennikarzy / analityków</span>
+          <span class="r-arr">&rarr;</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= FINAL CTA ========================= -->
+<section class="cta-sec" id="contact">
+  <div class="container">
+    <div class="cta-inner">
+      <div class="cta-left">
+        <img class="cta-logo"
+             src="https://pfr.pl/system/files/image/2024-07/PFR_SA_logo.svg"
+             alt="PFR"
+             onerror="this.style.display='none';document.getElementById('ctaFallback').style.display='block'">
+        <div id="ctaFallback" class="cta-logo-fallback" style="display:none">PFR S.A.</div>
+        <h2 class="cta-headline">TEAM POLAND.<br><span>PRZEJMUJEMY</span><br>RYNKI.</h2>
+        <p class="cta-tagline">Inwestycje strategiczne. Finansowanie strukturyzowane.<br>Kapitał, który zmienia reguły gry w Europie.</p>
+      </div>
+      <div>
+        <form class="cform" id="cform">
+          <div class="cform-title">Umów spotkanie z zespołem PFR</div>
+          <div class="frow">
+            <div class="fg">
+              <label class="fl" for="fn">Imię</label>
+              <input class="fi" type="text"  id="fn"    name="firstName" placeholder="Jan"      required>
+            </div>
+            <div class="fg">
+              <label class="fl" for="ln">Nazwisko</label>
+              <input class="fi" type="text"  id="ln"    name="lastName"  placeholder="Kowalski" required>
+            </div>
+          </div>
+          <div class="fg">
+            <label class="fl" for="co">Firma</label>
+            <input class="fi" type="text"  id="co"    name="company"   placeholder="Nazwa spółki" required>
+          </div>
+          <div class="frow">
+            <div class="fg">
+              <label class="fl" for="em">E-mail</label>
+              <input class="fi" type="email" id="em"    name="email"     placeholder="jan@firma.pl" required>
+            </div>
+            <div class="fg">
+              <label class="fl" for="ph">Telefon</label>
+              <input class="fi" type="tel"   id="ph"    name="phone"     placeholder="+48 &hellip;">
+            </div>
+          </div>
+          <div class="fg">
+            <label class="fl" for="msg">Temat rozmowy</label>
+            <textarea class="fta" id="msg" name="message" placeholder="Opisz cel biznesowy lub temat, który chcesz omówić&hellip;"></textarea>
+          </div>
+          <label class="fcheck">
+            <input type="checkbox" required>
+            <span>Wyrażam zgodę na przetwarzanie moich danych osobowych przez Polski Fundusz Rozwoju S.A. w celu realizacji kontaktu biznesowego. <a href="#">Polityka Prywatności</a>.</span>
+          </label>
+          <button type="submit" class="fsub" id="fsub">Umów spotkanie &mdash; odpiszemy w ciągu 24h</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========================= FOOTER ========================= -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div class="footer-logo">
+        <img src="https://pfr.pl/system/files/image/2024-07/PFR_SA_logo.svg"
+             alt="PFR"
+             onerror="this.style.display='none'">
+        <span class="footer-copy">&nbsp;| TEAM POLAND &middot; PRZEJMUJEMY RYNKI</span>
+      </div>
+      <span class="footer-copy">&copy; 2026 Polski Fundusz Rozwoju S.A.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ========================= JAVASCRIPT ========================= -->
+<script>
+/* ---- STARS ---- */
+const sc = document.getElementById('starCanvas');
+const cx = sc.getContext('2d');
+function rsz() { sc.width = innerWidth; sc.height = innerHeight; }
+rsz(); addEventListener('resize', rsz);
+const stars = Array.from({length:160},()=>({
+  x:Math.random(), y:Math.random()*0.65,
+  r:Math.random()*1.1+0.2, a:Math.random()*0.5+0.1,
+  tw:Math.random()*Math.PI*2
+}));
+(function drawStars(ts){
+  cx.clearRect(0,0,sc.width,sc.height);
+  stars.forEach(s=>{
+    const a=s.a+Math.sin(ts/2200+s.tw)*0.12;
+    cx.beginPath();
+    cx.arc(s.x*sc.width,s.y*sc.height,s.r,0,Math.PI*2);
+    cx.fillStyle=`rgba(200,215,255,${a})`;
+    cx.fill();
+  });
+  requestAnimationFrame(drawStars);
+})(0);
+
+/* ---- NAV SCROLL ---- */
+const nav=document.getElementById('nav');
+addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>50));
+
+/* ---- TRAIN ANIMATION ---- */
+const trainGroup=document.getElementById('trainGroup');
+const sceneSvg=document.getElementById('sceneSvg');
+let tx=-600;
+(function moveTrain(){
+  tx+=2.2;
+  // reset: when train fully off right side of a 1440-unit viewBox
+  if(tx>1800) tx=-600;
+  trainGroup.setAttribute('transform',`translate(${tx},0)`);
+  requestAnimationFrame(moveTrain);
+})();
+
+/* ---- BLUEPRINT ON FAST MOUSE MOVE ---- */
+const heroEl=document.getElementById('hero');
+const bp=document.getElementById('blueprint');
+let bpTimer=null, px=0, py=0;
+heroEl.addEventListener('mousemove',e=>{
+  const spd=Math.sqrt((e.clientX-px)**2+(e.clientY-py)**2);
+  px=e.clientX; py=e.clientY;
+  if(spd>10){
+    bp.classList.add('on');
+    clearTimeout(bpTimer);
+    bpTimer=setTimeout(()=>bp.classList.remove('on'),450);
+  }
+});
+heroEl.addEventListener('mouseleave',()=>{ clearTimeout(bpTimer); bp.classList.remove('on'); });
+
+/* ---- VIDEO MODAL ---- */
+const modal=document.getElementById('modal');
+const vpBar=document.getElementById('vpBar');
+function openModal(){
+  modal.classList.add('open');
+  document.body.style.overflow='hidden';
+  vpBar.style.animation='none';
+  vpBar.offsetHeight;
+  vpBar.style.animation='vpBar 8s linear forwards';
+}
+function closeModal(){ modal.classList.remove('open'); document.body.style.overflow=''; }
+document.getElementById('playBtn').addEventListener('click',openModal);
+document.getElementById('modalClose').addEventListener('click',closeModal);
+document.getElementById('modalBg').addEventListener('click',closeModal);
+addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+
+/* ---- TIMELINE ---- */
+const stops=document.querySelectorAll('.tl-stop');
+const cards=document.querySelectorAll('.tl-card');
+let card4Animated=false;
+
+function showCard(i){
+  stops.forEach(s=>s.classList.remove('on'));
+  cards.forEach(c=>c.classList.remove('show'));
+  document.querySelector(`.tl-stop[data-i="${i}"]`).classList.add('on');
+  document.querySelector(`.tl-card[data-i="${i}"]`).classList.add('show');
+  if(i==4 && !card4Animated){
+    card4Animated=true;
+    animCount(document.getElementById('cardCounter'),761,2000);
+  }
+}
+stops.forEach(s=>s.addEventListener('click',()=>showCard(+s.dataset.i)));
+
+/* Drag-scroll timeline */
+const tlScroll=document.getElementById('tlScroll');
+let dragging=false,startX,sL;
+tlScroll.addEventListener('mousedown',e=>{ dragging=true; tlScroll.classList.add('drag'); startX=e.pageX-tlScroll.offsetLeft; sL=tlScroll.scrollLeft; });
+['mouseleave','mouseup'].forEach(ev=>tlScroll.addEventListener(ev,()=>{ dragging=false; tlScroll.classList.remove('drag'); }));
+tlScroll.addEventListener('mousemove',e=>{ if(!dragging)return; e.preventDefault(); tlScroll.scrollLeft=sL-(e.pageX-tlScroll.offsetLeft-startX)*1.8; });
+
+/* ---- COUNTER ANIMATION ---- */
+function animCount(el,target,dur){
+  if(!el) return;
+  const t0=performance.now();
+  (function step(now){
+    const p=Math.min((now-t0)/dur,1);
+    const eased=1-Math.pow(1-p,3);
+    el.textContent=Math.round(target*eased);
+    if(p<1) requestAnimationFrame(step);
+  })(t0);
+}
+
+/* Big counter via IntersectionObserver */
+const bigCounter=document.getElementById('bigCounter');
+let bigDone=false;
+new IntersectionObserver(entries=>{
+  if(entries[0].isIntersecting && !bigDone){
+    bigDone=true;
+    const target=761;
+    const dur=2500;
+    const t0=performance.now();
+    (function step(now){
+      const p=Math.min((now-t0)/dur,1);
+      const eased=1-Math.pow(1-p,3);
+      const v=Math.round(target*eased);
+      bigCounter.textContent = p<1 ? v : '761 mln zł';
+      if(p<1) requestAnimationFrame(step);
+    })(t0);
+  }
+},{threshold:.3}).observe(bigCounter);
+
+/* ---- FORM ---- */
+document.getElementById('cform').addEventListener('submit',e=>{
+  e.preventDefault();
+  const btn=document.getElementById('fsub');
+  btn.textContent='✓ Wiadomość wysłana — odezwiemy się wkrótce';
+  btn.style.background='#1a3820';
+  btn.style.color='#4caf50';
+  btn.disabled=true;
+});
+</script>
+</body>
+</html>
