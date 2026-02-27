@@ -170,7 +170,7 @@
     .know{padding:120px 0;background:var(--bg-1)}
     .know h2{font-size:clamp(30px,4vw,56px);color:var(--text-1);margin-bottom:56px}
     .reports{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border)}
-    .rcard{background:var(--bg-2);padding:40px;display:flex;flex-direction:column;cursor:pointer;transition:.25s var(--ease);position:relative;overflow:hidden}
+    .rcard{background:var(--bg-2);padding:40px;display:flex;flex-direction:column;cursor:pointer;transition:.25s var(--ease);position:relative;overflow:hidden;text-decoration:none;color:inherit}
     .rcard::after{content:'';position:absolute;inset:0;background:var(--gold-dim);opacity:0;transition:opacity .3s}
     .rcard:hover{background:var(--bg-3)}
     .rcard:hover::after{opacity:1}
@@ -636,7 +636,7 @@
     <div class="section-label">Data Room</div>
     <h2>Twarde dane<br>zamiast opinii</h2>
     <div class="reports">
-      <div class="rcard">
+      <a class="rcard" href="https://docs.google.com/document/d/1wE6rol8ZHkqGGsyeUzwAuGjXeRziqQ26/edit" target="_blank" rel="noopener">
         <div class="r-num">RAPORT &mdash; 01</div>
         <div class="r-tag">M&amp;A &middot; STRUKTURYZOWANIE &middot; CFO</div>
         <h3>Anatomia Przejęcia</h3>
@@ -645,8 +645,8 @@
           <span class="r-aud">Czytanie dla CFO</span>
           <span class="r-arr">&rarr;</span>
         </div>
-      </div>
-      <div class="rcard">
+      </a>
+      <a class="rcard" href="https://docs.google.com/document/d/1wE6rol8ZHkqGGsyeUzwAuGjXeRziqQ26/edit" target="_blank" rel="noopener">
         <div class="r-num">RAPORT &mdash; 02</div>
         <div class="r-tag">VENTURE &middot; EQUITY &middot; FOUNDERS</div>
         <h3>Pułapka Szybkiego Exitu</h3>
@@ -655,8 +655,8 @@
           <span class="r-aud">Czytanie dla Founderów</span>
           <span class="r-arr">&rarr;</span>
         </div>
-      </div>
-      <div class="rcard">
+      </a>
+      <a class="rcard" href="https://docs.google.com/document/d/1wE6rol8ZHkqGGsyeUzwAuGjXeRziqQ26/edit" target="_blank" rel="noopener">
         <div class="r-num">RAPORT &mdash; 03</div>
         <div class="r-tag">ANALITYKA &middot; ROI &middot; MEDIA</div>
         <h3>Biała Księga ROI</h3>
@@ -665,7 +665,7 @@
           <span class="r-aud">Dla dziennikarzy / analityków</span>
           <span class="r-arr">&rarr;</span>
         </div>
-      </div>
+      </a>
     </div>
   </div>
 </section>
